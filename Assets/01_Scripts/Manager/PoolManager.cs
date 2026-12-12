@@ -1,36 +1,109 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum PoolType { Mineral, Item, Effect }
+
 public class PoolManager : MonoBehaviour
 {
-    public static PoolManager Instance;
+    public static PoolManager Instance { get; private set; }
 
-    [SerializeField] private GameObject[] resourcePrefabs;
+    private readonly Dictionary<GameObject, Queue<GameObject>> pools = new Dictionary<GameObject, Queue<GameObject>>();
+    private readonly Dictionary<GameObject, GameObject> rentedObjects = new Dictionary<GameObject, GameObject>();
+    private readonly Dictionary<GameObject, Transform> poolRoots = new Dictionary<GameObject, Transform>();
 
-    private List<ResourceItem> resources = new();
+    [SerializeField] private Transform mineralRoot;
+    [SerializeField] private Transform itemRoot;
+    [SerializeField] private Transform effectRoot;
 
-    [SerializeField] private Transform resourcePool;
+    private Transform inactiveRoot;
 
     private void Awake()
     {
-        Instance = this;
-    }
-
-    // 아이템화 자원 생성 (자원 인덱스)
-    public ResourceItem GetResource(int index)
-    {
-        foreach (ResourceItem resource in resources)
+        if (Instance != null && Instance != this)
         {
-            if (!resource.gameObject.activeSelf)
-            {
-                resource.gameObject.SetActive(true);
-
-                return resource;
-            }
+            Destroy(gameObject);
+            return;
         }
 
-        ResourceItem result = Instantiate(resourcePrefabs[index], resourcePool).GetComponent<ResourceItem>();
+        Instance = this;
 
-        return result;
+        GameObject root = new GameObject("InactiveRoot");
+
+        root.transform.SetParent(transform);
+        root.SetActive(false);
+
+        inactiveRoot = root.transform;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    private Transform GetRoot(PoolType type)
+    {
+        switch (type)
+        {
+            case PoolType.Mineral:
+                return mineralRoot;
+
+            case PoolType.Item:
+                return itemRoot;
+
+            case PoolType.Effect:
+                return effectRoot;
+
+            default:
+                return null;
+        }
+    }
+
+    public void CreatePool(GameObject prefab, int count, PoolType type)
+    {
+
+    }
+
+    private GameObject CreateObject(GameObject prefab)
+    {
+        GameObject obj = Instantiate(prefab, inactiveRoot);
+
+        obj.SetActive(false);
+        obj.transform.SetParent(poolRoots[prefab]);
+
+        return obj;
+    }
+
+    public GameObject Get(GameObject prefab)
+    {
+        if (prefab == null || !pools.TryGetValue(prefab, out Queue<GameObject> pool))
+            return null;
+
+        GameObject obj = null;
+
+        while (pool.Count > 0 && obj == null)
+        {
+            obj = pool.Dequeue();
+        }
+
+        if (obj == null)
+            obj = CreateObject(prefab);
+
+        rentedObjects.Add(obj, prefab);
+
+        return obj;
+    }
+
+    public void Release(GameObject obj)
+    {
+        if (obj == null || !rentedObjects.TryGetValue(obj, out GameObject prefab))
+            return;
+
+        rentedObjects.Remove(obj);
+
+        obj.SetActive(false);
+        obj.transform.SetParent(poolRoots[prefab]);
+
+        pools[prefab].Enqueue(obj);
     }
 }
