@@ -41,6 +41,38 @@ public class PoolManager : MonoBehaviour
             Instance = null;
     }
 
+    // 풀 생성, 
+    public void CreatePool(GameObject prefab, int count, PoolType type)
+    {
+        // 프리팹 또는 생성 수에 이상이 있으면 리턴
+        if (prefab == null || count < 0)
+            return;
+
+        // 해당 프리팹의 root 가져오기
+        Transform root = GetRoot(type);
+
+        // 루트에 이상이 있으면 리턴
+        if (root == null)
+            return;
+
+        // 처음 보는 프리팹일 경우 새로운 큐 생성 및 루트 등록
+        if (!pools.TryGetValue(prefab, out Queue<GameObject> pool))
+        {
+            pool = new Queue<GameObject>();
+            pools.Add(prefab, pool);
+            poolRoots.Add(prefab, root);
+        }
+        else if (poolRoots[prefab] != root) // 이미 등록된 프리팹을 다른 root 로 등록하려고 할 때 리턴
+            return;
+
+        // 프리팹을 count 만큼 생성
+        while (pool.Count < count)
+        {
+            GameObject obj = CreateObject(prefab);
+            pool.Enqueue(obj);
+        }
+    }
+
     private Transform GetRoot(PoolType type)
     {
         switch (type)
@@ -57,11 +89,6 @@ public class PoolManager : MonoBehaviour
             default:
                 return null;
         }
-    }
-
-    public void CreatePool(GameObject prefab, int count, PoolType type)
-    {
-
     }
 
     private GameObject CreateObject(GameObject prefab)

@@ -18,6 +18,12 @@ public class Mineral : MonoBehaviour
 
     public void Initialize(MineralData date)
     {
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
+
+        if (circleCollider == null)
+            circleCollider = GetComponent<CircleCollider2D>();
+
         mineralData = date;
 
         spriteRenderer.sprite = date.sprite;

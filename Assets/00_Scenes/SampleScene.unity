@@ -2479,6 +2479,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1592034100}
+  - component: {fileID: 1592034101}
   m_Layer: 0
   m_Name: Mineral Manager
   m_TagString: Untagged
@@ -2501,6 +2502,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1592034101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592034099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5c6528f366224448a46e25ee796e5e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mapBackground: {fileID: 1686594476}
+  safeZoneCollider: {fileID: 2093197640}
+  mineralCount: 200
+  maxSpawnAttempts: 5000
+  minSpawnDistance: 2
+  mineralPrefab: {fileID: 4553438399639194464, guid: 44524ccbd7978a2429e9d9e7b53aa3fe, type: 3}
+  mineralTypes:
+  - {fileID: 11400000, guid: eaa767ab801777f4c994234bb62c9406, type: 2}
+  - {fileID: 11400000, guid: 0edf171e989b8c64ca5cb03b1d880979, type: 2}
+  - {fileID: 11400000, guid: 12fdfdfc208e689489a4d3ea5db85f35, type: 2}
+  - {fileID: 11400000, guid: daf4c21ccb5294342840d8a40455a12d, type: 2}
+  - {fileID: 11400000, guid: 50818ff1ecc2fcf4a9b8eb3f6195665c, type: 2}
+  - {fileID: 11400000, guid: 377192e0d28449741b1efc619dbccbbd, type: 2}
 --- !u!1 &1653600651
 GameObject:
   m_ObjectHideFlags: 0
