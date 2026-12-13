@@ -18,6 +18,12 @@ public class MineralManager : MonoBehaviour
     [SerializeField] private Mineral mineralPrefab;
     [SerializeField] private MineralData[] mineralTypes;
 
+    [SerializeField] private Vector2 commonRespawnSeconds = new Vector2(3f, 5f);
+    [SerializeField] private Vector2 uncommonRespawnSeconds = new Vector2(5f, 8f);
+    [SerializeField] private Vector2 rareRespawnSeconds = new Vector2(8f, 12f);
+
+    private readonly Dictionary<Mineral, Vector2> activeMineralPositions = new Dictionary<Mineral, Vector2>();
+
     private void Start()
     {
         SpawnInitialMinerals();
@@ -57,11 +63,52 @@ public class MineralManager : MonoBehaviour
 
         MineralData data = mineralTypes[Random.Range(0, mineralTypes.Length)];
 
+        Mineral mineral = obj.GetComponent<Mineral>();
+
         obj.transform.position = new Vector3(position.x, position.y, 0f);
-        obj.GetComponent<Mineral>().Initialize(data);
+        mineral.Initialize(data, this);
+        activeMineralPositions.Add(mineral, position);
         obj.SetActive(true);
 
         return true;
+    }
+
+    public void OnMineralMined(Mineral mineral)
+    {
+        PoolManager pool = PoolManager.Instance;
+
+        if (pool == null || mineral == null || !activeMineralPositions.TryGetValue(mineral, out Vector2 position))
+            return;
+
+        float delay = GetRespawnDelay(mineral.Grade);
+
+        activeMineralPositions.Remove(mineral);
+        pool.Release(mineral.gameObject);
+
+        StartCoroutine(RespawnMineral(pool, position, delay));
+    }
+
+    private IEnumerator RespawnMineral(PoolManager pool, Vector2 position, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+
+        if (pool != null)
+            SpawnMineral(pool, position);
+    }
+
+    private float GetRespawnDelay(MineralGrade grade)
+    {
+        Vector2 range = grade switch
+        {
+            MineralGrade.Uncommon => uncommonRespawnSeconds,
+            MineralGrade.Rare => rareRespawnSeconds,
+            _ => commonRespawnSeconds
+        };
+
+        float min = Mathf.Max(0f, Mathf.Min(range.x, range.y));
+        float max = Mathf.Max(min, Mathf.Max(range.x, range.y));
+
+        return Random.Range(min, max);
     }
 
     public bool GenerateSpawnPositions()

@@ -7,6 +7,9 @@ public class Mineral : MonoBehaviour
 
     private MineralData mineralData;
 
+    private MineralManager mineralManager;
+
+    public MineralGrade Grade => mineralData.grade;
     public int Id => mineralData.id;
     public int Value => mineralData.value;
 
@@ -16,8 +19,10 @@ public class Mineral : MonoBehaviour
         circleCollider = GetComponent<CircleCollider2D>();
     }
 
-    public void Initialize(MineralData date)
+    public void Initialize(MineralData date, MineralManager manager)
     {
+        mineralManager = manager;
+
         if (spriteRenderer == null)
             spriteRenderer = GetComponent<SpriteRenderer>();
 
@@ -28,5 +33,11 @@ public class Mineral : MonoBehaviour
 
         spriteRenderer.sprite = date.sprite;
         circleCollider.radius = date.colliderRadius;
+    }
+
+    public void Mine()
+    {
+        if (mineralManager != null)
+            mineralManager.OnMineralMined(this);
     }
 }

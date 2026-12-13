@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 674265b1badf6a741b8cd94db6dc75b3, type: 3}
   m_Name: Mineral_4
   m_EditorClassIdentifier: 
+  grade: 2
   id: 4
   sprite: {fileID: 21300000, guid: 1e4b7e1a9e7c8ed44b240bdaf7962ad9, type: 3}
   colliderRadius: 0.4
