@@ -15,5 +15,6 @@ MonoBehaviour:
   grade: 1
   id: 2
   sprite: {fileID: 21300000, guid: a0254d9632257c04aa1934123800e3ce, type: 3}
+  dropSprite: {fileID: 21300000, guid: cd5d03421112f8f4eab6e59be12fabfd, type: 3}
   colliderRadius: 0.32
   value: 30

@@ -24,6 +24,9 @@ public class MineralManager : MonoBehaviour
 
     private readonly Dictionary<Mineral, Vector2> activeMineralPositions = new Dictionary<Mineral, Vector2>();
 
+    [SerializeField] private MineralDrop mineralDropPrefab;
+    [SerializeField, Min(0f)] private float dropRadius = 0.8f;
+
     private void Start()
     {
         SpawnInitialMinerals();
@@ -46,6 +49,9 @@ public class MineralManager : MonoBehaviour
             return;
 
         pool.CreatePool(mineralPrefab.gameObject, spawnPositions.Count, PoolType.Mineral);
+
+        if (mineralDropPrefab != null)
+            pool.CreatePool(mineralDropPrefab.gameObject, 0, PoolType.Item);
 
         foreach (Vector2 position in spawnPositions)
         {
@@ -73,6 +79,23 @@ public class MineralManager : MonoBehaviour
         return true;
     }
 
+    private void SpawnMineralDrop(PoolManager pool, MineralData data, Vector2 origin)
+    {
+        if (mineralDropPrefab == null)
+            return;
+
+        GameObject obj = pool.Get(mineralDropPrefab.gameObject);
+
+        if (obj == null)
+            return;
+
+        Vector2 dropPosition = origin + Random.insideUnitCircle * dropRadius;
+
+        obj.transform.position = new Vector3(dropPosition.x, dropPosition.y, 0f);
+        obj.GetComponent<MineralDrop>().Initialize(data);
+        obj.SetActive(true);
+    }
+
     public void OnMineralMined(Mineral mineral)
     {
         PoolManager pool = PoolManager.Instance;
@@ -80,11 +103,13 @@ public class MineralManager : MonoBehaviour
         if (pool == null || mineral == null || !activeMineralPositions.TryGetValue(mineral, out Vector2 position))
             return;
 
+        MineralData minedData = mineral.Data;
         float delay = GetRespawnDelay(mineral.Grade);
 
         activeMineralPositions.Remove(mineral);
         pool.Release(mineral.gameObject);
 
+        SpawnMineralDrop(pool, minedData, position);
         StartCoroutine(RespawnMineral(pool, position, delay));
     }
 

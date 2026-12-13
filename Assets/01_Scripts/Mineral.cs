@@ -9,6 +9,7 @@ public class Mineral : MonoBehaviour
 
     private MineralManager mineralManager;
 
+    public MineralData Data => mineralData;
     public MineralGrade Grade => mineralData.grade;
     public int Id => mineralData.id;
     public int Value => mineralData.value;

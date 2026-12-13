@@ -2527,6 +2527,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: daf4c21ccb5294342840d8a40455a12d, type: 2}
   - {fileID: 11400000, guid: 50818ff1ecc2fcf4a9b8eb3f6195665c, type: 2}
   - {fileID: 11400000, guid: 377192e0d28449741b1efc619dbccbbd, type: 2}
+  commonRespawnSeconds: {x: 3, y: 5}
+  uncommonRespawnSeconds: {x: 5, y: 8}
+  rareRespawnSeconds: {x: 8, y: 12}
+  mineralDropPrefab: {fileID: 8293647666095695549, guid: e5137abb178cba140a10cc7b3b934da3, type: 3}
+  dropRadius: 0.8
 --- !u!1 &1653600651
 GameObject:
   m_ObjectHideFlags: 0
