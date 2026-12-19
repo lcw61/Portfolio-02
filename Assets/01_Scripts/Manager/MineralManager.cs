@@ -9,29 +9,48 @@ public class MineralManager : MonoBehaviour
     [SerializeField] private SpriteRenderer mapBackground;
     [SerializeField] private BoxCollider2D safeZoneCollider;
 
-    [SerializeField, Min(1)] private int mineralCount = 100;
+    // 광물 생성 개수
+    [SerializeField, Min(1)] private int mineralCount = 200;
     [SerializeField, Min(1)] private int maxSpawnAttempts = 5000;
+
+    // 광물 사이 최소 거리
     [SerializeField, Min(0f)] private float minSpawnDistance = 2f;
+    [SerializeField, Min(0f)] private float minRareSpawnDistance = 8f;
+
+    [SerializeField, Min(0f)] private float mapPadding = 1.5f;
 
     private readonly List<Vector2> spawnPositions = new List<Vector2>();
 
+    // 광물 프리팹 및 타입
     [SerializeField] private Mineral mineralPrefab;
     [SerializeField] private MineralData[] mineralTypes;
 
-    [SerializeField] private Vector2 commonRespawnSeconds = new Vector2(3f, 5f);
-    [SerializeField] private Vector2 uncommonRespawnSeconds = new Vector2(5f, 8f);
-    [SerializeField] private Vector2 rareRespawnSeconds = new Vector2(8f, 12f);
+    // 광물 흔적 프리팹
+    [SerializeField] private GameObject mineralRemainsPrefab;
+
+    // 광물 흔적 타입별 크기
+    [SerializeField, Min(0.01f)] private float commonRemainsScale = 0.8f;
+    [SerializeField, Min(0.01f)] private float uncommonRemainsScale = 1f;
+    [SerializeField, Min(0.01f)] private float rareRemainsScale = 1.3f;
 
     private readonly Dictionary<Mineral, Vector2> activeMineralPositions = new Dictionary<Mineral, Vector2>();
 
+    // 광물 아이템 프리팹
     [SerializeField] private MineralDrop mineralDropPrefab;
     [SerializeField, Min(0f)] private float dropRadius = 0.8f;
 
+    // 광물 아이템 드랍 가중치
+    [SerializeField, Min(0)] private int singleDropWeight = 60;
+    [SerializeField, Min(0)] private int doubleDropWeight = 30;
+    [SerializeField, Min(0)] private int tripleDropWeight = 10;
+
+    // 게임 시작 시 최초 광물 배치
     private void Start()
     {
         SpawnInitialMinerals();
     }
 
+    // 최초 광물 배치
     private void SpawnInitialMinerals()
     {
         PoolManager pool = PoolManager.Instance;
@@ -45,7 +64,17 @@ public class MineralManager : MonoBehaviour
                 return;
         }
 
-        if (!GenerateSpawnPositions())
+        MineralData[] spawnData = new MineralData[mineralCount];
+
+        for (int i = 0; i < mineralCount; i++)
+        {
+            spawnData[i] = GetRandomMineralData();
+
+            if (spawnData[i] == null)
+                return;
+        }
+
+        if (!GenerateSpawnPositions(spawnData))
             return;
 
         pool.CreatePool(mineralPrefab.gameObject, spawnPositions.Count, PoolType.Mineral);
@@ -53,21 +82,85 @@ public class MineralManager : MonoBehaviour
         if (mineralDropPrefab != null)
             pool.CreatePool(mineralDropPrefab.gameObject, 0, PoolType.Item);
 
-        foreach (Vector2 position in spawnPositions)
+        if (mineralRemainsPrefab != null)
+            pool.CreatePool(mineralRemainsPrefab, 0, PoolType.Mineral);
+
+        for (int i = 0; i < spawnPositions.Count; i++)
         {
-            if (!SpawnMineral(pool, position))
+            if (!SpawnMineral(pool, spawnPositions[i], spawnData[i]))
                 return;
         }
     }
 
-    private bool SpawnMineral(PoolManager pool, Vector2 position)
+    // 가중치에 따른 광물 생성
+    private MineralData GetRandomMineralData()
     {
+        int totalWeight = 0;
+
+        foreach (MineralData data in mineralTypes)
+        {
+            totalWeight += data.spawnWeight;
+        }
+
+        if (totalWeight <= 0)
+            return null;
+
+        int randomValue = Random.Range(0, totalWeight);
+
+        int cumulativeWeight = 0;
+
+        foreach (MineralData data in mineralTypes)
+        {
+            cumulativeWeight += data.spawnWeight;
+
+            if (randomValue < cumulativeWeight)
+                return data;
+        }
+
+        return null;
+    }
+
+    // 광물 아이템 드랍 개수 결정
+    private int GetRandomDropCount()
+    {
+        int totalWeight = singleDropWeight + doubleDropWeight + tripleDropWeight;
+
+        if (totalWeight <= 0)
+            return 1;
+
+        int randomValue = Random.Range(0, totalWeight);
+
+        if (randomValue < singleDropWeight)
+            return 1;
+
+        if (randomValue < singleDropWeight + doubleDropWeight)
+            return 2;
+
+        return 3;
+    }
+
+    // 광물 등급에 따른 흔적 크기
+    private float GetRemainsScale(MineralGrade grade)
+    {
+        return grade switch
+        {
+            MineralGrade.Common => commonRemainsScale,
+            MineralGrade.Uncommon => uncommonRemainsScale,
+            MineralGrade.Rare => rareRemainsScale,
+            _ => 1f
+        };
+    }
+
+    // 생성 (리스폰 포함) 및 초기화
+    private bool SpawnMineral(PoolManager pool, Vector2 position, MineralData data)
+    {
+        if (data == null)
+            return false;
+
         GameObject obj = pool.Get(mineralPrefab.gameObject);
 
         if (obj == null)
             return false;
-
-        MineralData data = mineralTypes[Random.Range(0, mineralTypes.Length)];
 
         Mineral mineral = obj.GetComponent<Mineral>();
 
@@ -79,6 +172,7 @@ public class MineralManager : MonoBehaviour
         return true;
     }
 
+    // 드랍 아이템 생성
     private void SpawnMineralDrop(PoolManager pool, MineralData data, Vector2 origin)
     {
         if (mineralDropPrefab == null)
@@ -96,6 +190,26 @@ public class MineralManager : MonoBehaviour
         obj.SetActive(true);
     }
 
+    // 흔적 생성
+    private GameObject SpawnMineralRemains(PoolManager pool, Vector2 position, MineralGrade grade)
+    {
+        if (mineralRemainsPrefab == null)
+            return null;
+
+        GameObject obj = pool.Get(mineralRemainsPrefab);
+
+        if (obj == null)
+            return null;
+
+        obj.transform.position = new Vector3(position.x, position.y, 0f);
+        obj.transform.localScale = Vector3.one * GetRemainsScale(grade);
+
+        obj.SetActive(true);
+
+        return obj;
+    }
+
+    // 광물 채취 이후 처리
     public void OnMineralMined(Mineral mineral)
     {
         PoolManager pool = PoolManager.Instance;
@@ -104,39 +218,38 @@ public class MineralManager : MonoBehaviour
             return;
 
         MineralData minedData = mineral.Data;
-        float delay = GetRespawnDelay(mineral.Grade);
 
         activeMineralPositions.Remove(mineral);
         pool.Release(mineral.gameObject);
 
-        SpawnMineralDrop(pool, minedData, position);
-        StartCoroutine(RespawnMineral(pool, position, delay));
-    }
+        GameObject remains = SpawnMineralRemains(pool, position, minedData.grade);
 
-    private IEnumerator RespawnMineral(PoolManager pool, Vector2 position, float delay)
-    {
-        yield return new WaitForSeconds(delay);
+        int dropCount = GetRandomDropCount();
 
-        if (pool != null)
-            SpawnMineral(pool, position);
-    }
-
-    private float GetRespawnDelay(MineralGrade grade)
-    {
-        Vector2 range = grade switch
+        for (int i = 0; i < dropCount; i++)
         {
-            MineralGrade.Uncommon => uncommonRespawnSeconds,
-            MineralGrade.Rare => rareRespawnSeconds,
-            _ => commonRespawnSeconds
-        };
+            SpawnMineralDrop(pool, minedData, position);
+        }
 
-        float min = Mathf.Max(0f, Mathf.Min(range.x, range.y));
-        float max = Mathf.Max(min, Mathf.Max(range.x, range.y));
-
-        return Random.Range(min, max);
+        StartCoroutine(RespawnMineral(pool, position, minedData, remains));
     }
 
-    public bool GenerateSpawnPositions()
+    // 광물 리스폰
+    private IEnumerator RespawnMineral(PoolManager pool, Vector2 position, MineralData data, GameObject remains)
+    {
+        yield return new WaitForSeconds(data.respawnTime);
+
+        if (pool == null)
+            yield break;
+
+        if (remains != null)
+            pool.Release(remains);
+
+        SpawnMineral(pool, position, data);
+    }
+
+    // 광물 생성 위치
+    private bool GenerateSpawnPositions(MineralData[] spawnData)
     {
         spawnPositions.Clear();
 
@@ -145,20 +258,35 @@ public class MineralManager : MonoBehaviour
 
         Bounds mapBounds = mapBackground.bounds;
 
-        for (int attemp = 0; attemp < maxSpawnAttempts && spawnPositions.Count < mineralCount; attemp++)
+        float minX = mapBounds.min.x + mapPadding;
+        float maxX = mapBounds.max.x - mapPadding;
+        float minY = mapBounds.min.y + mapPadding;
+        float maxY = mapBounds.max.y - mapPadding;
+
+        if (minX >= maxX || minY >= maxY)
+            return false;
+
+        for (int attempt = 0; attempt < maxSpawnAttempts && spawnPositions.Count < mineralCount; attempt++)
         {
-            Vector2 candidate = new Vector2(Random.Range(mapBounds.min.x, mapBounds.max.x), Random.Range(mapBounds.min.y, mapBounds.max.y));
+            Vector2 candidate = new Vector2(Random.Range(minX, maxX), Random.Range(minY, maxY));
 
             Vector2 closestPoint = safeZoneCollider.ClosestPoint(candidate);
 
             if (Vector2.Distance(candidate, closestPoint) <= SafeZonePadding)
                 continue;
 
+            MineralData currentData = spawnData[spawnPositions.Count];
+
             bool isTooClose = false;
 
-            foreach (Vector2 position in spawnPositions)
+            for (int i = 0; i < spawnPositions.Count; i++)
             {
-                if (Vector2.Distance(candidate, position) < minSpawnDistance)
+                float requiredDistance = minSpawnDistance;
+
+                if (currentData.grade == MineralGrade.Rare && spawnData[i].grade == MineralGrade.Rare)
+                    requiredDistance = Mathf.Max(minSpawnDistance, minRareSpawnDistance);
+
+                if (Vector2.Distance(candidate, spawnPositions[i]) < requiredDistance)
                 {
                     isTooClose = true;
                     break;

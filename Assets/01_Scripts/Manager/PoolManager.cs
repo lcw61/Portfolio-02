@@ -1,21 +1,26 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum PoolType { Mineral, Item, Effect }
+public enum PoolType { Mineral, Item, Effect } // 풀 타입
 
 public class PoolManager : MonoBehaviour
 {
     public static PoolManager Instance { get; private set; }
+    
+    // Key : 원본 프리팹, Value : 해당 프리팹의 대기 Queue
+    private readonly Dictionary<GameObject, Queue<GameObject>> pools = new Dictionary<GameObject, Queue<GameObject>>(); // 대기중인 풀
 
-    private readonly Dictionary<GameObject, Queue<GameObject>> pools = new Dictionary<GameObject, Queue<GameObject>>();
-    private readonly Dictionary<GameObject, GameObject> rentedObjects = new Dictionary<GameObject, GameObject>();
-    private readonly Dictionary<GameObject, Transform> poolRoots = new Dictionary<GameObject, Transform>();
+    // Key : 대여중인 프리팹, Value : 원본 프리팹
+    private readonly Dictionary<GameObject, GameObject> rentedObjects = new Dictionary<GameObject, GameObject>(); // 빌린 풀 (맵에 생성된)
+
+    // Key : 원본 프리팹, Value : 부모 Transform
+    private readonly Dictionary<GameObject, Transform> poolRoots = new Dictionary<GameObject, Transform>(); // 부모
 
     [SerializeField] private Transform mineralRoot;
     [SerializeField] private Transform itemRoot;
     [SerializeField] private Transform effectRoot;
 
-    private Transform inactiveRoot;
+    private Transform inactiveRoot; // 임시 부모
 
     private void Awake()
     {
@@ -41,7 +46,7 @@ public class PoolManager : MonoBehaviour
             Instance = null;
     }
 
-    // 풀 생성, 
+    // 풀 생성
     public void CreatePool(GameObject prefab, int count, PoolType type)
     {
         // 프리팹 또는 생성 수에 이상이 있으면 리턴
@@ -73,6 +78,7 @@ public class PoolManager : MonoBehaviour
         }
     }
 
+    // 루트 반환
     private Transform GetRoot(PoolType type)
     {
         switch (type)
@@ -91,16 +97,18 @@ public class PoolManager : MonoBehaviour
         }
     }
 
+    // 오브젝트 생성
     private GameObject CreateObject(GameObject prefab)
     {
         GameObject obj = Instantiate(prefab, inactiveRoot);
 
-        obj.SetActive(false);
+        obj.SetActive(false); // 활성화는 미네랄 매니저에서
         obj.transform.SetParent(poolRoots[prefab]);
 
         return obj;
     }
 
+    // 오브젝트 대여
     public GameObject Get(GameObject prefab)
     {
         if (prefab == null || !pools.TryGetValue(prefab, out Queue<GameObject> pool))
@@ -121,6 +129,7 @@ public class PoolManager : MonoBehaviour
         return obj;
     }
 
+    // 풀 반환
     public void Release(GameObject obj)
     {
         if (obj == null || !rentedObjects.TryGetValue(obj, out GameObject prefab))

@@ -18,3 +18,5 @@ MonoBehaviour:
   dropSprite: {fileID: 21300000, guid: 03f56701b5cb0024aa0449cfda915178, type: 3}
   colliderRadius: 0.22
   value: 10
+  spawnWeight: 30
+  respawnTime: 5

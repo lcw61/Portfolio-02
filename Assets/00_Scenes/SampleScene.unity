@@ -752,7 +752,6 @@ GameObject:
   - component: {fileID: 519420032}
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
-  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -834,21 +833,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &519420033
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 519420028}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2c83b912f1b422543aeba09b22b43b9b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  player: {fileID: 2683702261314166598, guid: bee1fe0f606cdff4687877d0a45b1fd6, type: 3}
-  moveSpeed: 8
-  edgeRatio: 0.01
 --- !u!1 &588906641
 GameObject:
   m_ObjectHideFlags: 0
@@ -2519,6 +2503,8 @@ MonoBehaviour:
   mineralCount: 200
   maxSpawnAttempts: 5000
   minSpawnDistance: 2
+  minRareSpawnDistance: 8
+  mapPadding: 1.5
   mineralPrefab: {fileID: 4553438399639194464, guid: 44524ccbd7978a2429e9d9e7b53aa3fe, type: 3}
   mineralTypes:
   - {fileID: 11400000, guid: eaa767ab801777f4c994234bb62c9406, type: 2}
@@ -2527,11 +2513,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: daf4c21ccb5294342840d8a40455a12d, type: 2}
   - {fileID: 11400000, guid: 50818ff1ecc2fcf4a9b8eb3f6195665c, type: 2}
   - {fileID: 11400000, guid: 377192e0d28449741b1efc619dbccbbd, type: 2}
-  commonRespawnSeconds: {x: 3, y: 5}
-  uncommonRespawnSeconds: {x: 5, y: 8}
-  rareRespawnSeconds: {x: 8, y: 12}
+  mineralRemainsPrefab: {fileID: 246013909850171692, guid: 97501a58ccc3c904d8e93835a00e06ba, type: 3}
   mineralDropPrefab: {fileID: 8293647666095695549, guid: e5137abb178cba140a10cc7b3b934da3, type: 3}
   dropRadius: 0.8
+  singleDropWeight: 60
+  doubleDropWeight: 30
+  tripleDropWeight: 10
 --- !u!1 &1653600651
 GameObject:
   m_ObjectHideFlags: 0
@@ -3500,7 +3487,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2059279528}
-  - component: {fileID: 2059279527}
   m_Layer: 0
   m_Name: Game Manager
   m_TagString: Untagged
@@ -3508,18 +3494,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2059279527
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2059279526}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 48838e572c32e944497a4f2a21ed1851, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &2059279528
 Transform:
   m_ObjectHideFlags: 0
@@ -3546,7 +3520,6 @@ GameObject:
   - component: {fileID: 2093197639}
   - component: {fileID: 2093197638}
   - component: {fileID: 2093197640}
-  - component: {fileID: 2093197641}
   m_Layer: 0
   m_Name: Safe Zone
   m_TagString: Safe Zone
@@ -3666,18 +3639,6 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &2093197641
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2093197637}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2f64e0d4f0b65e64ba3d14465e0a021c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &7661759556500539737
 PrefabInstance:
   m_ObjectHideFlags: 0

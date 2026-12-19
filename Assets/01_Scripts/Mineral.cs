@@ -6,7 +6,6 @@ public class Mineral : MonoBehaviour
     private CircleCollider2D circleCollider;
 
     private MineralData mineralData;
-
     private MineralManager mineralManager;
 
     public MineralData Data => mineralData;
@@ -14,28 +13,24 @@ public class Mineral : MonoBehaviour
     public int Id => mineralData.id;
     public int Value => mineralData.value;
 
-    private void Awake()
+    // 초기화
+    public void Initialize(MineralData data, MineralManager manager)
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
-        circleCollider = GetComponent<CircleCollider2D>();
-    }
-
-    public void Initialize(MineralData date, MineralManager manager)
-    {
-        mineralManager = manager;
-
         if (spriteRenderer == null)
             spriteRenderer = GetComponent<SpriteRenderer>();
 
         if (circleCollider == null)
             circleCollider = GetComponent<CircleCollider2D>();
 
-        mineralData = date;
+        mineralData = data;
+        mineralManager = manager;
 
-        spriteRenderer.sprite = date.sprite;
-        circleCollider.radius = date.colliderRadius;
+        spriteRenderer.sprite = data.sprite;
+        circleCollider.radius = data.colliderRadius;
     }
 
+    // 광물 채취
+    [ContextMenu("Mine")]
     public void Mine()
     {
         if (mineralManager != null)
