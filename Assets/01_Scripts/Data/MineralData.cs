@@ -14,6 +14,7 @@ public class MineralData : ScriptableObject
 
     [Min(0)] public int spawnWeight; // 스폰 가중치
     [Min(0f)] public float respawnTime; // 리스폰 시간
+    [Min(2)] public int hitsToMine; // 채굴에 필요한 타격 횟수
 }
 
 public enum MineralGrade { Common, Uncommon, Rare }

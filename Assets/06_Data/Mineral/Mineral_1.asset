@@ -20,3 +20,4 @@ MonoBehaviour:
   value: 20
   spawnWeight: 25
   respawnTime: 10
+  hitsToMine: 4

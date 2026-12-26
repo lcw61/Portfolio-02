@@ -8,6 +8,8 @@ public class Mineral : MonoBehaviour
     private MineralData mineralData;
     private MineralManager mineralManager;
 
+    private int remainingHits;
+
     public MineralData Data => mineralData;
     public MineralGrade Grade => mineralData.grade;
     public int Id => mineralData.id;
@@ -27,6 +29,19 @@ public class Mineral : MonoBehaviour
 
         spriteRenderer.sprite = data.sprite;
         circleCollider.radius = data.colliderRadius;
+
+        remainingHits = Mathf.Max(1, data.hitsToMine);
+    }
+
+    public void TakeHit()
+    {
+        if (!isActiveAndEnabled || remainingHits <= 0)
+            return;
+
+        remainingHits--;
+
+        if (remainingHits == 0)
+            Mine();
     }
 
     // ±¤¹° Ã¤Ãë
